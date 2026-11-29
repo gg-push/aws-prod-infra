@@ -40,6 +40,14 @@ variable "github_oidc_subjects" {
   description = "Exact OIDC sub claims allowed to assume the GitHub Actions role (required when enable_github_oidc is true)."
   type        = list(string)
   default     = []
+
+  validation {
+    condition = alltrue([
+      for s in var.github_oidc_subjects :
+      can(regex("^repo:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+:.+$", s)) && !can(regex("\\*", s))
+    ])
+    error_message = "Each github_oidc_subjects entry must be an exact repo:<owner>/<repo>:<claim> claim without wildcards."
+  }
 }
 
 variable "state_bucket_name" {

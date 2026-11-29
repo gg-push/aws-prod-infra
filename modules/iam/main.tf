@@ -106,6 +106,7 @@ resource "aws_iam_role_policy_attachment" "ssm_core" {
 
 # GitHub Actions OIDC federation trusting the account-wide OIDC provider managed in bootstrap/ (zero long-lived AWS access keys in CI/CD)
 data "aws_iam_policy_document" "github_oidc_assume" {
+  # checkov:skip=CKV_AWS_358:OIDC sub claims are passed dynamically per environment and enforced via StringEquals, variable regex validation, and lifecycle precondition.
   count = var.enable_github_oidc ? 1 : 0
 
   statement {

@@ -107,3 +107,16 @@ run "iam_local_floci_minimal" {
     error_message = "EC2 app policy must omit RDS secret and IAM auth statements when disabled."
   }
 }
+
+run "iam_rejects_wildcard_oidc_subject" {
+  command = plan
+
+  variables {
+    enable_github_oidc   = true
+    github_oidc_subjects = ["repo:owner/*"]
+  }
+
+  expect_failures = [
+    var.github_oidc_subjects,
+  ]
+}
