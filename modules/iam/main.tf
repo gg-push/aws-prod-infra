@@ -4,10 +4,6 @@ data "aws_caller_identity" "current" {
 
 locals {
   account_id = var.account_id != "" ? var.account_id : data.aws_caller_identity.current[0].account_id
-  github_oidc_provider_arn = var.github_oidc_provider_arn != "" ? var.github_oidc_provider_arn : (
-    var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : "arn:aws:iam::${local.account_id}:oidc-provider/token.actions.githubusercontent.com"
-  )
-  github_oidc_subjects = length(var.github_oidc_subjects) > 0 ? var.github_oidc_subjects : ["repo:${var.github_repo}:ref:refs/heads/main"]
 }
 
 data "aws_iam_policy_document" "ec2_assume_role" {
@@ -108,15 +104,7 @@ resource "aws_iam_role_policy_attachment" "ssm_core" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
-# GitHub Actions OIDC federation (zero long-lived AWS access keys in CI/CD)
-resource "aws_iam_openid_connect_provider" "github" {
-  count = var.enable_github_oidc && var.create_github_oidc_provider ? 1 : 0
-
-  url             = "https://token.actions.githubusercontent.com"
-  client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1", "1c58a3a8518e8759bf075b76b750d4f2df264fcd"]
-}
-
+# GitHub Actions OIDC federation trusting the account-wide OIDC provider managed in bootstrap/ (zero long-lived AWS access keys in CI/CD)
 data "aws_iam_policy_document" "github_oidc_assume" {
   count = var.enable_github_oidc ? 1 : 0
 
@@ -126,7 +114,7 @@ data "aws_iam_policy_document" "github_oidc_assume" {
 
     principals {
       type        = "Federated"
-      identifiers = [local.github_oidc_provider_arn]
+      identifiers = ["arn:aws:iam::${local.account_id}:oidc-provider/token.actions.githubusercontent.com"]
     }
 
     condition {
@@ -138,7 +126,7 @@ data "aws_iam_policy_document" "github_oidc_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = local.github_oidc_subjects
+      values   = var.github_oidc_subjects
     }
   }
 }
@@ -148,6 +136,13 @@ resource "aws_iam_role" "github_actions" {
 
   name               = "${var.name_prefix}-github-oidc-role"
   assume_role_policy = data.aws_iam_policy_document.github_oidc_assume[0].json
+
+  lifecycle {
+    precondition {
+      condition     = length(var.github_oidc_subjects) > 0
+      error_message = "github_oidc_subjects must contain at least one exact OIDC sub claim when enable_github_oidc is true."
+    }
+  }
 }
 
 data "aws_iam_policy_document" "github_actions_deploy" {

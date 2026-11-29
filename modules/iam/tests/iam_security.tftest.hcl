@@ -35,8 +35,8 @@ run "iam_prod_oidc_and_rds_auth" {
   }
 
   assert {
-    condition     = length(aws_iam_role.github_actions) == 1 && length(aws_iam_openid_connect_provider.github) == 0 && length(aws_iam_role_policy_attachment.ssm_core) == 1
-    error_message = "Prod IAM must create OIDC deploy role (without duplicating bootstrap OIDC provider) and attach SSM core policy."
+    condition     = length(aws_iam_role.github_actions) == 1 && length(aws_iam_role_policy_attachment.ssm_core) == 1
+    error_message = "Prod IAM must create OIDC deploy role and attach SSM core policy."
   }
 
   assert {
@@ -49,6 +49,7 @@ run "iam_prod_oidc_and_rds_auth" {
 
   assert {
     condition = (
+      tolist(one(data.aws_iam_policy_document.github_oidc_assume[0].statement[0].principals).identifiers) == tolist(["arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"]) &&
       one([for c in data.aws_iam_policy_document.github_oidc_assume[0].statement[0].condition : c if c.variable == "token.actions.githubusercontent.com:sub"]).test == "StringEquals" &&
       tolist(one([for c in data.aws_iam_policy_document.github_oidc_assume[0].statement[0].condition : c if c.variable == "token.actions.githubusercontent.com:sub"]).values) == tolist(["repo:owner/repo:environment:prod"])
     )

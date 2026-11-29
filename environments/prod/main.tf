@@ -31,7 +31,6 @@ module "iam" {
   log_group_name            = local.log_group_name
   attach_managed_ssm_policy = true
   enable_github_oidc        = var.enable_github_oidc
-  github_repo               = var.github_repo
   github_oidc_subjects      = length(var.github_oidc_subjects) > 0 ? var.github_oidc_subjects : ["repo:${var.github_repo}:environment:prod"]
   state_bucket_name         = var.state_bucket_name
   enable_rds_secret_access  = var.manage_master_user_password

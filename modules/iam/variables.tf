@@ -31,31 +31,13 @@ variable "attach_managed_ssm_policy" {
 }
 
 variable "enable_github_oidc" {
-  description = "Create GitHub Actions OIDC identity provider and deploy role (disable for local Floci)."
+  description = "Create the GitHub Actions OIDC deploy role using the account-wide OIDC provider from bootstrap/ (disable for local Floci)."
   type        = bool
   default     = true
 }
 
-variable "github_repo" {
-  description = "GitHub repository in owner/repo format authorized to assume the OIDC role."
-  type        = string
-  default     = "gg-push/aws-prod-infra"
-}
-
-variable "create_github_oidc_provider" {
-  description = "Opt-in to creating the account-wide GitHub OIDC provider in this module (false when managed in bootstrap/)."
-  type        = bool
-  default     = false
-}
-
-variable "github_oidc_provider_arn" {
-  description = "Optional explicit GitHub OIDC provider ARN. Empty uses the standard account ARN."
-  type        = string
-  default     = ""
-}
-
 variable "github_oidc_subjects" {
-  description = "Exact OIDC sub claims allowed to assume the GitHub Actions role (defaults to refs/heads/main)."
+  description = "Exact OIDC sub claims allowed to assume the GitHub Actions role (required when enable_github_oidc is true)."
   type        = list(string)
   default     = []
 }
