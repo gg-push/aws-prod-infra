@@ -55,5 +55,5 @@ output "db_master_user_secret_arn" {
 
 output "github_actions_role_arn" {
   description = "OIDC IAM role ARN for GitHub Actions."
-  value       = module.iam.github_actions_role_arn
+  value       = var.enable_github_oidc ? module.github_oidc[0].role_arn : null
 }

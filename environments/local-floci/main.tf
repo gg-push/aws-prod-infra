@@ -24,7 +24,6 @@ module "iam" {
   app_bucket_name           = local.app_bucket_name
   log_group_name            = local.log_group_name
   attach_managed_ssm_policy = var.attach_managed_ssm_policy
-  enable_github_oidc        = false
 }
 
 module "alerts" {
