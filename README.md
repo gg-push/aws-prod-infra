@@ -55,7 +55,7 @@ aws-prod-infra/
 │   ├── alerts/ (+ tests/)              # Rotating KMS CMK + scoped SNS topic policy & alarms subscription
 │   ├── compute/ (+ tests/)             # EC2 / ASG (IMDSv2 JSON bootstrap, gp3, CW Agent) & alarms
 │   └── rds/ (+ tests/)                 # Private PostgreSQL 16, Secrets Manager, IAM auth & alarms
-├── scripts/verify-local.sh             # 10 AWS CLI security & resource assertions against Floci
+├── scripts/verify-local.py             # 10 AWS CLI security & resource assertions against Floci
 ├── docker-compose.floci.yml            # Pinned MIT-licensed local AWS emulator (floci/floci:2.5.0)
 └── Makefile                            # Developer workflow shortcuts (including safe local `make clean`)
 ```

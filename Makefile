@@ -1,10 +1,15 @@
-.PHONY: floci-up floci-down fmt validate-all test lock-providers init-local plan-local apply-local verify-local destroy-local clean
+.PHONY: floci-up floci-wait floci-down fmt validate-all test lock-providers init-local plan-local apply-local verify-local verify-drift-local destroy-local clean
 
-TF_LOCAL_DIR := environments/local-floci
-DB_PASS      ?= LocalDevPass123!
+TF_LOCAL_DIR        := environments/local-floci
+DB_PASS             ?= LocalDevPass123!
+TF_PLUGIN_CACHE_DIR ?= /tmp/tf-plugin-cache
+export TF_PLUGIN_CACHE_DIR
 
 floci-up:
 	docker compose -f docker-compose.floci.yml up -d
+	@$(MAKE) floci-wait
+
+floci-wait:
 	@echo "Waiting for Floci on http://localhost:4566 ..."
 	@for i in $$(seq 1 30); do \
 		code="$$(curl -s -o /dev/null -w '%{http_code}' http://localhost:4566/ || echo 000)"; \
@@ -22,6 +27,7 @@ fmt:
 	terraform fmt -recursive
 
 validate-all:
+	@mkdir -p "$(TF_PLUGIN_CACHE_DIR)"
 	terraform fmt -check -recursive
 	@set -e; for dir in bootstrap environments/local-floci environments/staging environments/prod; do \
 		echo "=== Validating $$dir ==="; \
@@ -30,10 +36,10 @@ validate-all:
 	done
 
 test:
-	@mkdir -p "$${TF_PLUGIN_CACHE_DIR:-/tmp/tf-plugin-cache}"
-	@set -e; for dir in modules/vpc modules/iam modules/github-oidc modules/alb modules/compute modules/rds modules/alerts modules/s3-bucket environments/prod environments/staging; do \
+	@mkdir -p "$(TF_PLUGIN_CACHE_DIR)"
+	@set -e; for dir in modules/* environments/prod environments/staging; do \
 		echo "=== Testing $$dir ==="; \
-		TF_PLUGIN_CACHE_DIR="$${TF_PLUGIN_CACHE_DIR:-/tmp/tf-plugin-cache}" terraform -chdir=$$dir init -backend=false -input=false >/dev/null && \
+		terraform -chdir=$$dir init -backend=false -input=false >/dev/null && \
 		terraform -chdir=$$dir test; \
 	done
 
@@ -53,7 +59,12 @@ apply-local: init-local
 	TF_VAR_db_password="$(DB_PASS)" terraform -chdir=$(TF_LOCAL_DIR) apply -auto-approve -input=false
 
 verify-local:
-	bash scripts/verify-local.sh
+	python3 scripts/verify-local.py
+
+verify-drift-local:
+	@set -e; trap 'rm -f $(TF_LOCAL_DIR)/replan.bin' EXIT; \
+		TF_VAR_db_password="$(DB_PASS)" terraform -chdir=$(TF_LOCAL_DIR) plan -out=replan.bin -input=false >/dev/null; \
+		terraform -chdir=$(TF_LOCAL_DIR) show -json replan.bin | python3 scripts/verify-local.py --check-plan
 
 destroy-local:
 	TF_VAR_db_password="$(DB_PASS)" terraform -chdir=$(TF_LOCAL_DIR) destroy -auto-approve -input=false

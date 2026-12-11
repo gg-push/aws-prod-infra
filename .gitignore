@@ -21,3 +21,7 @@ backend.hcl
 # Local Floci emulator persistence
 floci-data/
 data/
+
+# Python bytecode
+__pycache__/
+*.pyc
