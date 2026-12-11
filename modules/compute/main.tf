@@ -25,7 +25,6 @@ locals {
   user_data_rendered = templatefile("${path.module}/user_data.sh.tftpl", {
     environment             = var.environment
     name_prefix             = var.name_prefix
-    db_endpoint             = var.db_endpoint
     log_group_name          = var.log_group_name
     enable_cloudwatch_agent = var.enable_cloudwatch_agent ? "true" : "false"
   })
@@ -37,7 +36,7 @@ resource "aws_instance" "app" {
 
   ami                         = local.ami_id
   instance_type               = var.instance_type
-  subnet_id                   = var.subnet_id
+  subnet_id                   = var.subnet_ids[0]
   vpc_security_group_ids      = [var.app_security_group_id]
   iam_instance_profile        = var.iam_instance_profile_name
   associate_public_ip_address = var.associate_public_ip
@@ -65,10 +64,5 @@ resource "aws_instance" "app" {
   # Intentional AMI upgrades should set var.ami_id explicitly or use terraform apply -replace.
   lifecycle {
     ignore_changes = [ami]
-
-    precondition {
-      condition     = var.subnet_id != ""
-      error_message = "subnet_id is required when enable_asg is false."
-    }
   }
 }

@@ -24,16 +24,6 @@ else
   AZ="unknown"
 fi
 
-install -d -m 0750 -o root -g root /etc/app
-cat <<EOF > /etc/app/runtime.env
-ENVIRONMENT="${environment}"
-SERVICE_NAME="${name_prefix}"
-DB_ENDPOINT="${db_endpoint}"
-INSTANCE_ID="$INSTANCE_ID"
-AVAILABILITY_ZONE="$AZ"
-EOF
-chmod 0600 /etc/app/runtime.env
-
 cat <<'EOF' > /etc/nginx/nginx.conf
 user nginx;
 worker_processes auto;

@@ -82,22 +82,18 @@ variable "enable_dashboard" {
   default     = true
 }
 
-variable "asg_min_size" {
-  description = "Minimum instance count for the production Auto Scaling Group."
-  type        = number
-  default     = 2
-}
-
-variable "asg_desired_capacity" {
-  description = "Desired instance count for the production Auto Scaling Group."
-  type        = number
-  default     = 2
-}
-
-variable "asg_max_size" {
-  description = "Maximum instance count for the production Auto Scaling Group."
-  type        = number
-  default     = 4
+variable "asg_capacity" {
+  description = "Min, desired, and max instance counts for the production Auto Scaling Group."
+  type = object({
+    min     = number
+    desired = number
+    max     = number
+  })
+  default = {
+    min     = 2
+    desired = 2
+    max     = 4
+  }
 }
 
 variable "instance_type" {

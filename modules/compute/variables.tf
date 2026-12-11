@@ -20,12 +20,6 @@ variable "instance_type" {
   default     = "t3.micro"
 }
 
-variable "subnet_id" {
-  description = "Subnet ID where a standalone EC2 instance is launched (when enable_asg is false)."
-  type        = string
-  default     = ""
-}
-
 variable "enable_asg" {
   description = "Provision a Multi-AZ Auto Scaling Group + Launch Template instead of a single EC2 instance."
   type        = bool
@@ -33,9 +27,13 @@ variable "enable_asg" {
 }
 
 variable "subnet_ids" {
-  description = "List of private subnet IDs across AZs for the Auto Scaling Group (when enable_asg is true)."
+  description = "Subnet IDs (first subnet used for standalone EC2; >= 2 AZ subnets required when enable_asg is true)."
   type        = list(string)
-  default     = []
+
+  validation {
+    condition     = length(var.subnet_ids) >= 1
+    error_message = "Provide at least one subnet ID."
+  }
 }
 
 variable "target_group_arns" {
@@ -44,22 +42,18 @@ variable "target_group_arns" {
   default     = []
 }
 
-variable "asg_min_size" {
-  description = "Minimum instance count for the Auto Scaling Group."
-  type        = number
-  default     = 2
-}
-
-variable "asg_desired_capacity" {
-  description = "Desired instance count for the Auto Scaling Group."
-  type        = number
-  default     = 2
-}
-
-variable "asg_max_size" {
-  description = "Maximum instance count for the Auto Scaling Group."
-  type        = number
-  default     = 4
+variable "asg_capacity" {
+  description = "Min, desired, and max instance counts for the Auto Scaling Group."
+  type = object({
+    min     = number
+    desired = number
+    max     = number
+  })
+  default = {
+    min     = 2
+    desired = 2
+    max     = 4
+  }
 }
 
 variable "associate_public_ip" {
@@ -105,10 +99,4 @@ variable "enable_cloudwatch_agent" {
   description = "Install and start Amazon CloudWatch Agent to ship Nginx logs to CloudWatch Logs."
   type        = bool
   default     = true
-}
-
-variable "db_endpoint" {
-  description = "RDS PostgreSQL endpoint passed to application user_data."
-  type        = string
-  default     = "localhost:5432"
 }

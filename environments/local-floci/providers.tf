@@ -10,7 +10,7 @@ terraform {
 }
 
 provider "aws" {
-  region                      = var.aws_region
+  region                      = local.aws_region
   access_key                  = "test"
   secret_key                  = "test"
   skip_credentials_validation = true
@@ -32,8 +32,8 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project     = var.project_name
-      Environment = var.environment
+      Project     = local.project_name
+      Environment = local.environment
       ManagedBy   = "Terraform"
     }
   }

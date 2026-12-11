@@ -110,9 +110,7 @@ module "compute" {
   enable_asg                 = true
   subnet_ids                 = module.vpc.private_subnet_ids
   target_group_arns          = [module.alb.target_group_arn]
-  asg_min_size               = var.asg_min_size
-  asg_desired_capacity       = var.asg_desired_capacity
-  asg_max_size               = var.asg_max_size
+  asg_capacity               = var.asg_capacity
   associate_public_ip        = false
   app_security_group_id      = module.vpc.app_security_group_id
   iam_instance_profile_name  = module.iam.ec2_instance_profile_name
@@ -120,5 +118,4 @@ module "compute" {
   log_retention_days         = 30
   enable_detailed_monitoring = true
   alarm_actions              = [module.alerts.topic_arn]
-  db_endpoint                = module.rds.db_endpoint
 }

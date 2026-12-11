@@ -59,19 +59,15 @@ resource "aws_autoscaling_group" "app" {
   name_prefix               = "${var.name_prefix}-asg-"
   vpc_zone_identifier       = var.subnet_ids
   target_group_arns         = var.target_group_arns
-  min_size                  = var.asg_min_size
-  desired_capacity          = var.asg_desired_capacity
-  max_size                  = var.asg_max_size
+  min_size                  = var.asg_capacity.min
+  desired_capacity          = var.asg_capacity.desired
+  max_size                  = var.asg_capacity.max
   health_check_type         = length(var.target_group_arns) > 0 ? "ELB" : "EC2"
   health_check_grace_period = 300
   metrics_granularity       = "1Minute"
   enabled_metrics = [
     "GroupDesiredCapacity",
     "GroupInServiceInstances",
-    "GroupPendingInstances",
-    "GroupStandbyInstances",
-    "GroupTerminatingInstances",
-    "GroupTotalInstances",
   ]
 
   launch_template {

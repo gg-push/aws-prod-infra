@@ -39,7 +39,7 @@ run "compute_staging_ec2" {
   variables {
     environment = "staging"
     enable_asg  = false
-    subnet_id   = "subnet-11111111"
+    subnet_ids  = ["subnet-11111111"]
   }
 
   assert {
