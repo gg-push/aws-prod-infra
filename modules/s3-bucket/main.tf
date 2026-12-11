@@ -64,13 +64,13 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
   bucket = aws_s3_bucket.this.id
 
   rule {
-    id     = var.lifecycle_rule_id
+    id     = "expire-noncurrent-versions"
     status = "Enabled"
 
     filter {}
 
     noncurrent_version_expiration {
-      noncurrent_days = var.noncurrent_version_expiration_days
+      noncurrent_days = 90
     }
 
     abort_incomplete_multipart_upload {

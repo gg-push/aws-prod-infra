@@ -49,21 +49,15 @@ run "s3_bucket_hardened_defaults" {
   }
 }
 
-run "s3_bucket_custom_lifecycle" {
+run "s3_bucket_force_destroy" {
   command = plan
 
   variables {
-    force_destroy                      = true
-    noncurrent_version_expiration_days = 30
-    lifecycle_rule_id                  = "expire-noncurrent-assets"
+    force_destroy = true
   }
 
   assert {
-    condition = (
-      aws_s3_bucket.this.force_destroy == true &&
-      one(aws_s3_bucket_lifecycle_configuration.this.rule).id == "expire-noncurrent-assets" &&
-      one(one(aws_s3_bucket_lifecycle_configuration.this.rule).noncurrent_version_expiration).noncurrent_days == 30
-    )
-    error_message = "Custom force_destroy and lifecycle configuration must propagate cleanly."
+    condition     = aws_s3_bucket.this.force_destroy == true
+    error_message = "force_destroy override must propagate cleanly."
   }
 }

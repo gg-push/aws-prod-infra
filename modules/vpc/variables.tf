@@ -49,12 +49,6 @@ variable "enable_flow_logs" {
   default     = false
 }
 
-variable "flow_logs_retention_days" {
-  description = "CloudWatch Log Group retention in days for VPC Flow Logs."
-  type        = number
-  default     = 30
-}
-
 variable "map_public_ip_on_launch" {
   description = "Assign public IPv4 addresses automatically to instances launched in public subnets."
   type        = bool

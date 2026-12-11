@@ -9,9 +9,8 @@ variable "aws_region" {
 }
 
 variable "account_id" {
-  description = "Optional AWS account ID override. Empty triggers sts:GetCallerIdentity."
+  description = "AWS account ID."
   type        = string
-  default     = ""
 }
 
 variable "ec2_role_arn" {

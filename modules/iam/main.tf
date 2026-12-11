@@ -1,11 +1,3 @@
-data "aws_caller_identity" "current" {
-  count = var.account_id == "" ? 1 : 0
-}
-
-locals {
-  account_id = var.account_id != "" ? var.account_id : data.aws_caller_identity.current[0].account_id
-}
-
 data "aws_iam_policy_document" "ec2_assume_role" {
   statement {
     effect  = "Allow"
@@ -52,7 +44,7 @@ data "aws_iam_policy_document" "ec2_app" {
       "logs:DescribeLogStreams",
     ]
     resources = [
-      "arn:aws:logs:${var.aws_region}:${local.account_id}:log-group:${var.log_group_name}:*",
+      "arn:aws:logs:${var.aws_region}:${var.account_id}:log-group:${var.log_group_name}:*",
     ]
   }
 
@@ -60,7 +52,7 @@ data "aws_iam_policy_document" "ec2_app" {
     sid       = "ScopedCloudWatchDescribeLogGroups"
     effect    = "Allow"
     actions   = ["logs:DescribeLogGroups"]
-    resources = ["arn:aws:logs:${var.aws_region}:${local.account_id}:log-group:*"]
+    resources = ["arn:aws:logs:${var.aws_region}:${var.account_id}:log-group:*"]
   }
 
   dynamic "statement" {
@@ -81,7 +73,7 @@ data "aws_iam_policy_document" "ec2_app" {
       sid       = "ScopedRDSIAMConnect"
       effect    = "Allow"
       actions   = ["rds-db:connect"]
-      resources = ["arn:aws:rds-db:${var.aws_region}:${local.account_id}:dbuser:${var.db_resource_id}/${var.db_username}"]
+      resources = ["arn:aws:rds-db:${var.aws_region}:${var.account_id}:dbuser:${var.db_resource_id}/${var.db_username}"]
     }
   }
 }

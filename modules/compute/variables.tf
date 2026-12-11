@@ -89,12 +89,6 @@ variable "log_retention_days" {
   default     = 14
 }
 
-variable "root_volume_size" {
-  description = "Root EBS gp3 volume size in GiB."
-  type        = number
-  default     = 20
-}
-
 variable "enable_detailed_monitoring" {
   description = "Enable 1-minute CloudWatch detailed EC2 monitoring (paid feature on AWS)."
   type        = bool

@@ -3,7 +3,7 @@ resource "aws_cloudwatch_log_group" "vpc_flow_logs" {
   count = var.enable_flow_logs ? 1 : 0
 
   name              = "/aws/vpc/${var.name_prefix}-flow-logs"
-  retention_in_days = var.flow_logs_retention_days
+  retention_in_days = 30
 }
 
 data "aws_iam_policy_document" "flow_logs_assume" {

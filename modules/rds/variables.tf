@@ -62,28 +62,10 @@ variable "db_password" {
   sensitive   = true
 }
 
-variable "auto_minor_version_upgrade" {
-  description = "Allow RDS to apply minor PostgreSQL engine upgrades during maintenance windows."
-  type        = bool
-  default     = true
-}
-
-variable "iam_database_authentication_enabled" {
-  description = "Enable IAM database authentication on PostgreSQL."
-  type        = bool
-  default     = true
-}
-
 variable "enabled_cloudwatch_logs_exports" {
   description = "List of PostgreSQL log types to export to CloudWatch Logs (e.g. postgresql, upgrade)."
   type        = list(string)
   default     = []
-}
-
-variable "enable_cloudwatch_alarms" {
-  description = "Create CloudWatch CPU and free storage alarms for the RDS instance."
-  type        = bool
-  default     = false
 }
 
 variable "alarm_actions" {

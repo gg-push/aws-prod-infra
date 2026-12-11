@@ -26,8 +26,6 @@ mock_provider "aws" {
   }
 }
 
-mock_provider "random" {}
-
 run "prod_ha_composition" {
   command = plan
 

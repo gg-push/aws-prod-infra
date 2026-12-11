@@ -1,12 +1,4 @@
 mock_provider "aws" {
-  mock_data "aws_caller_identity" {
-    defaults = {
-      account_id = "123456789012"
-      arn        = "arn:aws:iam::123456789012:root"
-      user_id    = "AIDAMOCKUSERID"
-    }
-  }
-
   mock_data "aws_iam_policy_document" {
     defaults = {
       json = "{\"Version\":\"2012-10-17\",\"Statement\":[]}"
@@ -16,6 +8,7 @@ mock_provider "aws" {
 
 variables {
   name_prefix = "test-alerts"
+  account_id  = "123456789012"
 }
 
 run "alerts_prod_kms" {

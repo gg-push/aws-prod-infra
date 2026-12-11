@@ -16,7 +16,7 @@ run "alb_http_default" {
   }
 
   assert {
-    condition     = length(aws_lb_listener.http_forward) == 1 && length(aws_lb_listener.https) == 0
+    condition     = aws_lb_listener.http.default_action[0].type == "forward" && length(aws_lb_listener.https) == 0
     error_message = "HTTP forwarder must activate when acm_certificate_arn is empty."
   }
 }
@@ -34,7 +34,7 @@ run "alb_tls_13_redirect" {
   }
 
   assert {
-    condition     = length(aws_lb_listener.http_redirect) == 1 && length(aws_lb_listener.http_forward) == 0
-    error_message = "HTTP:80 must redirect to HTTPS:443 instead of forwarding when TLS is enabled."
+    condition     = aws_lb_listener.http.default_action[0].type == "redirect" && aws_lb_listener.http.default_action[0].redirect[0].protocol == "HTTPS" && aws_lb_listener.http.default_action[0].redirect[0].status_code == "HTTP_301"
+    error_message = "HTTP:80 must redirect to HTTPS:443 with HTTP_301 instead of forwarding when TLS is enabled."
   }
 }

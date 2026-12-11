@@ -91,16 +91,14 @@ module "rds" {
   deletion_protection             = true
   skip_final_snapshot             = false
   enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
-  enable_cloudwatch_alarms        = true
   alarm_actions                   = [module.alerts.topic_arn]
 }
 
 module "assets_bucket" {
   source = "../../modules/s3-bucket"
 
-  bucket_name       = local.app_bucket_name
-  force_destroy     = false
-  lifecycle_rule_id = "expire-noncurrent-assets"
+  bucket_name   = local.app_bucket_name
+  force_destroy = false
 }
 
 module "compute" {

@@ -9,9 +9,8 @@ variable "aws_region" {
 }
 
 variable "account_id" {
-  description = "Optional AWS account ID override (used for local Floci). Empty triggers sts:GetCallerIdentity."
+  description = "AWS account ID (or 000000000000 for local Floci)."
   type        = string
-  default     = ""
 }
 
 variable "app_bucket_name" {

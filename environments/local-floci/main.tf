@@ -55,9 +55,8 @@ module "rds" {
 module "assets_bucket" {
   source = "../../modules/s3-bucket"
 
-  bucket_name       = local.app_bucket_name
-  force_destroy     = true
-  lifecycle_rule_id = "expire-noncurrent-assets"
+  bucket_name   = local.app_bucket_name
+  force_destroy = true
 }
 
 module "compute" {

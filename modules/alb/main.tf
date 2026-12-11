@@ -41,35 +41,25 @@ resource "aws_lb_target_group" "app" {
   }
 }
 
-resource "aws_lb_listener" "http_forward" {
-  # checkov:skip=CKV_AWS_2:Used only when acm_certificate_arn is unset; setting acm_certificate_arn enforces TLS 1.3 + HTTP->HTTPS redirect.
-  # checkov:skip=CKV_AWS_103:TLS policy applies on aws_lb_listener.https (TLS 1.3); this listener is omitted once acm_certificate_arn is provided.
-  count = var.acm_certificate_arn == "" ? 1 : 0
-
+resource "aws_lb_listener" "http" {
+  # checkov:skip=CKV_AWS_2:Redirects HTTP:80 to HTTPS:443 automatically once acm_certificate_arn is set.
+  # checkov:skip=CKV_AWS_103:TLS 1.3 policy applies on aws_lb_listener.https once acm_certificate_arn is provided.
   load_balancer_arn = aws_lb.main.arn
   port              = 80
   protocol          = "HTTP"
 
   default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.app.arn
-  }
-}
+    type             = var.acm_certificate_arn != "" ? "redirect" : "forward"
+    target_group_arn = var.acm_certificate_arn == "" ? aws_lb_target_group.app.arn : null
 
-resource "aws_lb_listener" "http_redirect" {
-  count = var.acm_certificate_arn != "" ? 1 : 0
+    dynamic "redirect" {
+      for_each = var.acm_certificate_arn != "" ? [1] : []
 
-  load_balancer_arn = aws_lb.main.arn
-  port              = 80
-  protocol          = "HTTP"
-
-  default_action {
-    type = "redirect"
-
-    redirect {
-      port        = "443"
-      protocol    = "HTTPS"
-      status_code = "HTTP_301"
+      content {
+        port        = "443"
+        protocol    = "HTTPS"
+        status_code = "HTTP_301"
+      }
     }
   }
 }

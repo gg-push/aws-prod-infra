@@ -1,11 +1,3 @@
-data "aws_caller_identity" "current" {
-  count = var.account_id == "" ? 1 : 0
-}
-
-locals {
-  account_id = var.account_id != "" ? var.account_id : data.aws_caller_identity.current[0].account_id
-}
-
 data "aws_iam_policy_document" "sns_kms" {
   # checkov:skip=CKV_AWS_109:KMS resource key policies must reference "*" (the CMK itself); scoped via account root + SourceAccount condition.
   # checkov:skip=CKV_AWS_111:KMS resource key policies must reference "*" (the CMK itself); CloudWatch access is limited to Decrypt/GenerateDataKey*.
@@ -20,7 +12,7 @@ data "aws_iam_policy_document" "sns_kms" {
 
     principals {
       type        = "AWS"
-      identifiers = ["arn:aws:iam::${local.account_id}:root"]
+      identifiers = ["arn:aws:iam::${var.account_id}:root"]
     }
   }
 
@@ -38,7 +30,7 @@ data "aws_iam_policy_document" "sns_kms" {
     condition {
       test     = "StringEquals"
       variable = "aws:SourceAccount"
-      values   = [local.account_id]
+      values   = [var.account_id]
     }
   }
 }
@@ -81,7 +73,7 @@ data "aws_iam_policy_document" "sns_topic" {
 
     principals {
       type        = "AWS"
-      identifiers = ["arn:aws:iam::${local.account_id}:root"]
+      identifiers = ["arn:aws:iam::${var.account_id}:root"]
     }
   }
 
@@ -99,7 +91,7 @@ data "aws_iam_policy_document" "sns_topic" {
     condition {
       test     = "StringEquals"
       variable = "aws:SourceAccount"
-      values   = [local.account_id]
+      values   = [var.account_id]
     }
   }
 }

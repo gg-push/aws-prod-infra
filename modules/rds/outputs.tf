@@ -18,11 +18,6 @@ output "db_address" {
   value       = aws_db_instance.postgres.address
 }
 
-output "db_port" {
-  description = "PostgreSQL listening port."
-  value       = aws_db_instance.postgres.port
-}
-
 output "master_user_secret_arn" {
   description = "Secrets Manager ARN when manage_master_user_password is enabled, else null."
   value       = try(aws_db_instance.postgres.master_user_secret[0].secret_arn, null)

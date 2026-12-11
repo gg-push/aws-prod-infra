@@ -3,11 +3,6 @@ output "vpc_id" {
   value       = aws_vpc.main.id
 }
 
-output "vpc_cidr" {
-  description = "CIDR block of the VPC."
-  value       = aws_vpc.main.cidr_block
-}
-
 output "public_subnet_ids" {
   description = "List of public subnet IDs across Availability Zones."
   value       = aws_subnet.public[*].id
@@ -31,11 +26,6 @@ output "db_security_group_id" {
 output "alb_security_group_id" {
   description = "Security group ID for the public ALB when enable_alb is true, else null."
   value       = var.enable_alb ? aws_security_group.alb[0].id : null
-}
-
-output "nat_gateway_public_ip" {
-  description = "Public IP of the first NAT Gateway when enabled, else null."
-  value       = try(aws_eip.nat[0].public_ip, null)
 }
 
 output "nat_gateway_public_ips" {

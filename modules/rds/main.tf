@@ -8,15 +8,6 @@ resource "aws_db_subnet_group" "main" {
   }
 }
 
-resource "random_id" "final_snapshot" {
-  count = var.skip_final_snapshot ? 0 : 1
-
-  byte_length = 4
-  keepers = {
-    identifier = "${var.name_prefix}-postgres"
-  }
-}
-
 resource "aws_db_instance" "postgres" {
   # checkov:skip=CKV_AWS_293:Enabled in prod (deletion_protection=true); disabled in Free Tier staging to allow $0 teardown.
   identifier     = "${var.name_prefix}-postgres"
@@ -39,14 +30,14 @@ resource "aws_db_instance" "postgres" {
   publicly_accessible    = false
   multi_az               = var.multi_az
 
-  auto_minor_version_upgrade          = var.auto_minor_version_upgrade
-  iam_database_authentication_enabled = var.iam_database_authentication_enabled
+  auto_minor_version_upgrade          = true
+  iam_database_authentication_enabled = true
   enabled_cloudwatch_logs_exports     = var.enabled_cloudwatch_logs_exports
   copy_tags_to_snapshot               = true
   backup_retention_period             = var.backup_retention_period
   deletion_protection                 = var.deletion_protection
   skip_final_snapshot                 = var.skip_final_snapshot
-  final_snapshot_identifier           = var.skip_final_snapshot ? null : "${var.name_prefix}-postgres-final-${random_id.final_snapshot[0].hex}"
+  final_snapshot_identifier           = var.skip_final_snapshot ? null : "${var.name_prefix}-postgres-final"
 
   tags = {
     Name = "${var.name_prefix}-postgres"
@@ -61,7 +52,7 @@ resource "aws_db_instance" "postgres" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "rds_high_cpu" {
-  count = var.enable_cloudwatch_alarms ? 1 : 0
+  count = length(var.alarm_actions) > 0 ? 1 : 0
 
   alarm_name          = "${var.name_prefix}-rds-high-cpu"
   comparison_operator = "GreaterThanThreshold"
@@ -81,7 +72,7 @@ resource "aws_cloudwatch_metric_alarm" "rds_high_cpu" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "rds_low_storage" {
-  count = var.enable_cloudwatch_alarms ? 1 : 0
+  count = length(var.alarm_actions) > 0 ? 1 : 0
 
   alarm_name          = "${var.name_prefix}-rds-low-storage"
   comparison_operator = "LessThanThreshold"

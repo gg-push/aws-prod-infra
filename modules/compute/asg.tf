@@ -28,7 +28,7 @@ resource "aws_launch_template" "app" {
     ebs {
       encrypted             = true
       volume_type           = "gp3"
-      volume_size           = var.root_volume_size
+      volume_size           = 20
       delete_on_termination = true
     }
   }

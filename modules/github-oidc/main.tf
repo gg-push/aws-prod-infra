@@ -1,11 +1,3 @@
-data "aws_caller_identity" "current" {
-  count = var.account_id == "" ? 1 : 0
-}
-
-locals {
-  account_id = var.account_id != "" ? var.account_id : data.aws_caller_identity.current[0].account_id
-}
-
 # GitHub Actions OIDC federation trusting the account-wide OIDC provider managed in bootstrap/ (zero long-lived AWS access keys in CI/CD)
 data "aws_iam_policy_document" "github_oidc_assume" {
   # checkov:skip=CKV_AWS_358:OIDC sub claims are passed dynamically per environment and enforced via StringEquals, variable regex validation, and lifecycle precondition.
@@ -15,7 +7,7 @@ data "aws_iam_policy_document" "github_oidc_assume" {
 
     principals {
       type        = "Federated"
-      identifiers = ["arn:aws:iam::${local.account_id}:oidc-provider/token.actions.githubusercontent.com"]
+      identifiers = ["arn:aws:iam::${var.account_id}:oidc-provider/token.actions.githubusercontent.com"]
     }
 
     condition {
@@ -67,7 +59,7 @@ data "aws_iam_policy_document" "github_actions_deploy" {
     sid       = "ScopedPassRoleToFlowLogs"
     effect    = "Allow"
     actions   = ["iam:PassRole"]
-    resources = ["arn:aws:iam::${local.account_id}:role/${var.name_prefix}-vpc-flow-logs-role"]
+    resources = ["arn:aws:iam::${var.account_id}:role/${var.name_prefix}-vpc-flow-logs-role"]
 
     condition {
       test     = "StringEquals"
@@ -107,10 +99,10 @@ data "aws_iam_policy_document" "github_actions_deploy" {
       "iam:UntagInstanceProfile",
     ]
     resources = [
-      "arn:aws:iam::${local.account_id}:role/${var.name_prefix}-ec2-role",
-      "arn:aws:iam::${local.account_id}:role/${var.name_prefix}-vpc-flow-logs-role",
-      "arn:aws:iam::${local.account_id}:policy/${var.name_prefix}-ec2-app-policy",
-      "arn:aws:iam::${local.account_id}:instance-profile/${var.name_prefix}-ec2-profile",
+      "arn:aws:iam::${var.account_id}:role/${var.name_prefix}-ec2-role",
+      "arn:aws:iam::${var.account_id}:role/${var.name_prefix}-vpc-flow-logs-role",
+      "arn:aws:iam::${var.account_id}:policy/${var.name_prefix}-ec2-app-policy",
+      "arn:aws:iam::${var.account_id}:instance-profile/${var.name_prefix}-ec2-profile",
     ]
   }
 
@@ -123,7 +115,7 @@ data "aws_iam_policy_document" "github_actions_deploy" {
       "iam:DeleteRolePolicy",
     ]
     resources = [
-      "arn:aws:iam::${local.account_id}:role/${var.name_prefix}-vpc-flow-logs-role",
+      "arn:aws:iam::${var.account_id}:role/${var.name_prefix}-vpc-flow-logs-role",
     ]
   }
 
@@ -135,14 +127,14 @@ data "aws_iam_policy_document" "github_actions_deploy" {
       "iam:DetachRolePolicy",
     ]
     resources = [
-      "arn:aws:iam::${local.account_id}:role/${var.name_prefix}-ec2-role",
+      "arn:aws:iam::${var.account_id}:role/${var.name_prefix}-ec2-role",
     ]
 
     condition {
       test     = "ArnLike"
       variable = "iam:PolicyARN"
       values = [
-        "arn:aws:iam::${local.account_id}:policy/${var.name_prefix}-ec2-app-policy",
+        "arn:aws:iam::${var.account_id}:policy/${var.name_prefix}-ec2-app-policy",
         "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
       ]
     }
@@ -212,10 +204,10 @@ data "aws_iam_policy_document" "github_actions_deploy" {
       "logs:UntagResource",
     ]
     resources = [
-      "arn:aws:logs:${var.aws_region}:${local.account_id}:log-group:${var.log_group_name}",
-      "arn:aws:logs:${var.aws_region}:${local.account_id}:log-group:${var.log_group_name}:*",
-      "arn:aws:logs:${var.aws_region}:${local.account_id}:log-group:/aws/vpc/${var.name_prefix}-flow-logs",
-      "arn:aws:logs:${var.aws_region}:${local.account_id}:log-group:/aws/vpc/${var.name_prefix}-flow-logs:*",
+      "arn:aws:logs:${var.aws_region}:${var.account_id}:log-group:${var.log_group_name}",
+      "arn:aws:logs:${var.aws_region}:${var.account_id}:log-group:${var.log_group_name}:*",
+      "arn:aws:logs:${var.aws_region}:${var.account_id}:log-group:/aws/vpc/${var.name_prefix}-flow-logs",
+      "arn:aws:logs:${var.aws_region}:${var.account_id}:log-group:/aws/vpc/${var.name_prefix}-flow-logs:*",
     ]
   }
 
@@ -235,7 +227,7 @@ data "aws_iam_policy_document" "github_actions_deploy" {
       "sns:UntagResource",
     ]
     resources = [
-      "arn:aws:sns:${var.aws_region}:${local.account_id}:${var.name_prefix}-*",
+      "arn:aws:sns:${var.aws_region}:${var.account_id}:${var.name_prefix}-*",
     ]
   }
 
@@ -257,7 +249,7 @@ data "aws_iam_policy_document" "github_actions_deploy" {
       "cloudwatch:UntagResource",
     ]
     resources = [
-      "arn:aws:cloudwatch:${var.aws_region}:${local.account_id}:alarm:${var.name_prefix}-*",
+      "arn:aws:cloudwatch:${var.aws_region}:${var.account_id}:alarm:${var.name_prefix}-*",
     ]
   }
 
@@ -270,7 +262,7 @@ data "aws_iam_policy_document" "github_actions_deploy" {
       "cloudwatch:DeleteDashboards",
     ]
     resources = [
-      "arn:aws:cloudwatch::${local.account_id}:dashboard/${var.name_prefix}-*",
+      "arn:aws:cloudwatch::${var.account_id}:dashboard/${var.name_prefix}-*",
     ]
   }
 
@@ -318,9 +310,9 @@ data "aws_iam_policy_document" "github_actions_deploy" {
       "rds:RemoveTagsFromResource",
     ]
     resources = [
-      "arn:aws:rds:${var.aws_region}:${local.account_id}:db:${var.name_prefix}-*",
-      "arn:aws:rds:${var.aws_region}:${local.account_id}:subgrp:${var.name_prefix}-*",
-      "arn:aws:rds:${var.aws_region}:${local.account_id}:snapshot:${var.name_prefix}-*",
+      "arn:aws:rds:${var.aws_region}:${var.account_id}:db:${var.name_prefix}-*",
+      "arn:aws:rds:${var.aws_region}:${var.account_id}:subgrp:${var.name_prefix}-*",
+      "arn:aws:rds:${var.aws_region}:${var.account_id}:snapshot:${var.name_prefix}-*",
     ]
   }
 
