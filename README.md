@@ -38,8 +38,10 @@ Production-ready, modular **Terraform** infrastructure provisioning a Multi-AZ V
 
 ```text
 aws-prod-infra/
-├── .github/workflows/terraform-ci.yml  # fmt, validate, terraform test, TFLint, Checkov, Floci & OIDC plan
-├── .tflint.hcl / .checkov.yml          # AWS TFLint ruleset & FinOps Checkov policy config
+├── .github/
+│   ├── dependabot.yml                    # Weekly GitHub Actions, Docker & Terraform dependency PRs
+│   └── workflows/terraform-ci.yml        # fmt, validate, test, TFLint, Checkov, Floci, OIDC drift & Infracost
+├── .tflint.hcl / .checkov.yml / infracost.yml # TFLint, FinOps Checkov & PR cost-diff configs
 ├── bootstrap/ (+ tests/)               # S3 state bucket, shared GitHub OIDC provider & optional Budget guardrail
 ├── docs/architecture.svg               # High-level AWS production architecture diagram
 ├── environments/
@@ -105,5 +107,5 @@ terraform -chdir=environments/staging destroy \
 
 ### GitHub Actions OIDC & Production Notes
 
-- **CI Staging Plan:** Create a GitHub Environment named `staging`, set repository variables `AWS_ROLE_ARN` (from `github_actions_role_arn` output) and `TF_STATE_BUCKET`, and add secret `STAGING_DB_PASSWORD`.
+- **CI Staging Plan & Drift:** Create a GitHub Environment named `staging`, set repository variables `AWS_ROLE_ARN` (from `github_actions_role_arn` output) and `TF_STATE_BUCKET`, and add secret `STAGING_DB_PASSWORD` (runs on `main` pushes, manual dispatch, and weekly Monday drift checks with `$GITHUB_STEP_SUMMARY`). Optionally add secret `INFRACOST_API_KEY` to enable PR cost-diff comments.
 - **Production (`environments/prod`):** Enables `deletion_protection = true` on both ALB and RDS (`force_destroy_bucket = false` on S3), provisions the CloudWatch Ops Dashboard (`enable_dashboard = true`), and uses Secrets Manager (`manage_master_user_password = true`) so no `TF_VAR_db_password` is required. Disable deletion protection and empty the S3 bucket before running `terraform destroy` on `prod`.
