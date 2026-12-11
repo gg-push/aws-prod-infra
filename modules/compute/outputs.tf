@@ -18,16 +18,6 @@ output "asg_name" {
   value       = var.enable_asg ? aws_autoscaling_group.app[0].name : null
 }
 
-output "app_bucket_name" {
-  description = "S3 bucket name for application assets."
-  value       = aws_s3_bucket.assets.bucket
-}
-
-output "app_bucket_arn" {
-  description = "ARN of the application assets S3 bucket."
-  value       = aws_s3_bucket.assets.arn
-}
-
 output "log_group_name" {
   description = "CloudWatch Log Group name."
   value       = aws_cloudwatch_log_group.app.name

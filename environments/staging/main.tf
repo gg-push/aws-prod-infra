@@ -68,6 +68,14 @@ module "rds" {
   alarm_actions                   = [module.alerts.topic_arn]
 }
 
+module "assets_bucket" {
+  source = "../../modules/s3-bucket"
+
+  bucket_name       = local.app_bucket_name
+  force_destroy     = true
+  lifecycle_rule_id = "expire-noncurrent-assets"
+}
+
 module "compute" {
   source = "../../modules/compute"
 
@@ -78,8 +86,6 @@ module "compute" {
   associate_public_ip       = true
   app_security_group_id     = module.vpc.app_security_group_id
   iam_instance_profile_name = module.iam.ec2_instance_profile_name
-  app_bucket_name           = local.app_bucket_name
-  force_destroy_bucket      = true
   log_group_name            = local.log_group_name
   log_retention_days        = 14
   alarm_actions             = [module.alerts.topic_arn]

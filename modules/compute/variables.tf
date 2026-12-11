@@ -78,23 +78,6 @@ variable "iam_instance_profile_name" {
   type        = string
 }
 
-variable "app_bucket_name" {
-  description = "Globally unique S3 bucket name for application assets/backups."
-  type        = string
-}
-
-variable "force_destroy_bucket" {
-  description = "Allow Terraform to destroy a non-empty app assets bucket."
-  type        = bool
-  default     = false
-}
-
-variable "noncurrent_version_expiration_days" {
-  description = "Days after which noncurrent S3 object versions expire."
-  type        = number
-  default     = 90
-}
-
 variable "log_group_name" {
   description = "CloudWatch Log Group name for application logs."
   type        = string

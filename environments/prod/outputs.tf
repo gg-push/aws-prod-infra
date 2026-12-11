@@ -40,7 +40,7 @@ output "vpc_flow_log_group_name" {
 
 output "app_bucket_name" {
   description = "Production S3 assets bucket."
-  value       = module.compute.app_bucket_name
+  value       = module.assets_bucket.bucket_name
 }
 
 output "db_endpoint" {

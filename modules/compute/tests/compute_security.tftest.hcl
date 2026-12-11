@@ -1,17 +1,10 @@
-mock_provider "aws" {
-  mock_data "aws_iam_policy_document" {
-    defaults = {
-      json = "{\"Version\":\"2012-10-17\",\"Statement\":[]}"
-    }
-  }
-}
+mock_provider "aws" {}
 
 variables {
   name_prefix               = "test-compute"
   ami_id                    = "ami-0123456789abcdef0"
   app_security_group_id     = "sg-12345678"
   iam_instance_profile_name = "test-ec2-profile"
-  app_bucket_name           = "test-assets-bucket"
   log_group_name            = "/aws/ec2/test-compute"
 }
 

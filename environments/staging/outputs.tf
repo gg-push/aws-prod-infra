@@ -10,7 +10,7 @@ output "app_public_ip" {
 
 output "app_bucket_name" {
   description = "Staging S3 assets bucket."
-  value       = module.compute.app_bucket_name
+  value       = module.assets_bucket.bucket_name
 }
 
 output "db_endpoint" {

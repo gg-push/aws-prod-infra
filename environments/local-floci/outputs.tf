@@ -20,7 +20,7 @@ output "app_instance_id" {
 
 output "app_bucket_name" {
   description = "Application assets S3 bucket."
-  value       = module.compute.app_bucket_name
+  value       = module.assets_bucket.bucket_name
 }
 
 output "log_group_name" {
