@@ -1,7 +1,8 @@
-.PHONY: floci-up floci-wait floci-down fmt validate-all test lock-providers init-local plan-local apply-local verify-local verify-drift-local destroy-local clean
+.PHONY: floci-up floci-wait floci-down fmt validate-all test lock-providers init-local plan-local apply-local verify-local verify-drift-local destroy-local db-tunnel clean
 
 TF_LOCAL_DIR        := environments/local-floci
 DB_PASS             ?= LocalDevPass123!
+LOCAL_DB_PORT       ?= 5432
 TF_PLUGIN_CACHE_DIR ?= /tmp/tf-plugin-cache
 export TF_PLUGIN_CACHE_DIR
 
@@ -37,7 +38,7 @@ validate-all:
 
 test:
 	@mkdir -p "$(TF_PLUGIN_CACHE_DIR)"
-	@set -e; for dir in modules/* environments/prod environments/staging; do \
+	@set -e; for dir in bootstrap modules/* environments/prod environments/staging; do \
 		echo "=== Testing $$dir ==="; \
 		terraform -chdir=$$dir init -backend=false -input=false >/dev/null && \
 		terraform -chdir=$$dir test; \
@@ -68,6 +69,15 @@ verify-drift-local:
 
 destroy-local:
 	TF_VAR_db_password="$(DB_PASS)" terraform -chdir=$(TF_LOCAL_DIR) destroy -auto-approve -input=false
+
+db-tunnel:
+	@set -e; \
+		instance_id="$$(terraform -chdir=environments/staging output -raw app_instance_id)"; \
+		db_host="$$(terraform -chdir=environments/staging output -raw db_address)"; \
+		echo "Forwarding localhost:$(LOCAL_DB_PORT) -> $$db_host:5432 via SSM target $$instance_id"; \
+		aws ssm start-session --target "$$instance_id" \
+			--document-name AWS-StartPortForwardingSessionToRemoteHost \
+			--parameters "{\"host\":[\"$$db_host\"],\"portNumber\":[\"5432\"],\"localPortNumber\":[\"$(LOCAL_DB_PORT)\"]}"
 
 clean:
 	rm -rf $(TF_LOCAL_DIR)/.terraform $(TF_LOCAL_DIR)/*.tfstate*

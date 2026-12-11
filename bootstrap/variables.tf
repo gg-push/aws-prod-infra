@@ -26,3 +26,15 @@ variable "create_github_oidc_provider" {
   type        = bool
   default     = true
 }
+
+variable "budget_alert_email" {
+  description = "Optional email address for account-wide AWS Budgets Free-Tier spend alerts (leave empty to skip)."
+  type        = string
+  default     = ""
+}
+
+variable "monthly_budget_limit_usd" {
+  description = "Monthly AWS cost budget limit in USD when budget_alert_email is set."
+  type        = string
+  default     = "5"
+}

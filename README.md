@@ -30,7 +30,7 @@ Production-ready, modular **Terraform** infrastructure provisioning a Multi-AZ V
 - **IMDSv2, Encryption & TLS-Only S3:** EC2/Launch Templates enforce `http_tokens = "required"` and fetch instance ID/AZ via IMDSv2 at boot (`user_data.sh.tftpl`) with `dnf` retry resilience and structured JSON Nginx logs; EBS (`gp3`), RDS, S3, and production SNS alerts (customer-managed rotating KMS key permitting CloudWatch `kms:GenerateDataKey*`) enforce encryption at rest; S3 buckets block public access, deny non-HTTPS requests (`aws:SecureTransport = false`), and expire noncurrent versions after 90 days.
 - **Keyless CI/CD & Least-Privilege IAM:** Account-wide GitHub OIDC provider lives in `bootstrap/`, trust policies use `StringEquals` on exact branch/environment subjects, `iam:PassRole` and `iam:AttachRolePolicy` are constrained strictly to repo-prefixed resources/SSM policy, and EC2 receives scoped `secretsmanager:GetSecretValue` + `rds-db:connect` permissions.
 - **Secrets & Safe Replacements:** Production RDS delegates master password generation/rotation to **AWS Secrets Manager** (`manage_master_user_password = true`), while non-managed RDS (`staging` / `local-floci`) uses ephemeral write-only `password_wo` so DB passwords never persist in Terraform state; security groups use `name_prefix` + `create_before_destroy`, and EC2 ignores routine AMI drift.
-- **Strict Testing & CI Gates:** GitHub Actions enforces `terraform fmt`, `validate`, 22 native mocked `terraform test` contracts across all 8 modules + `prod`/`staging`, `tflint` (`.tflint.hcl`), `checkov` with targeted inline resource annotations (`.checkov.yml`), committed `.terraform.lock.hcl` lockfiles, and live Floci integration tests (39 resources, zero-drift re-plan verification, and 10 AWS CLI assertions).
+- **Strict Testing & CI Gates:** GitHub Actions enforces `terraform fmt`, `validate`, 24 native mocked `terraform test` contracts across `bootstrap`, all 8 modules, and `prod`/`staging`, `tflint` (`.tflint.hcl`), `checkov` with targeted inline resource annotations (`.checkov.yml`), committed `.terraform.lock.hcl` lockfiles, and live Floci integration tests (39 resources, zero-drift re-plan verification, and 10 AWS CLI assertions).
 
 ---
 
@@ -40,7 +40,7 @@ Production-ready, modular **Terraform** infrastructure provisioning a Multi-AZ V
 aws-prod-infra/
 ├── .github/workflows/terraform-ci.yml  # fmt, validate, terraform test, TFLint, Checkov, Floci & OIDC plan
 ├── .tflint.hcl / .checkov.yml          # AWS TFLint ruleset & FinOps Checkov policy config
-├── bootstrap/                          # Versioned TLS-only S3 state bucket + shared GitHub OIDC provider
+├── bootstrap/ (+ tests/)               # S3 state bucket, shared GitHub OIDC provider & optional Budget guardrail
 ├── docs/architecture.svg               # High-level AWS production architecture diagram
 ├── environments/
 │   ├── local-floci/                    # Local Floci emulator target (localhost:4566)
@@ -69,7 +69,7 @@ Requires Docker, Terraform `>= 1.11`, Python 3, and AWS CLI v2.
 ```bash
 make floci-up                                  # Start Floci emulator on :4566
 make validate-all                              # Check formatting & validate all 4 root configs
-make test                                      # Run all 22 mocked Terraform unit & contract tests
+make test                                      # Run all 24 mocked Terraform unit & contract tests
 make apply-local && make verify-local          # Provision 39 resources & run 10 security assertions
 make destroy-local && make floci-down          # Tear down resources & stop Docker
 ```
@@ -94,7 +94,10 @@ terraform -chdir=environments/staging apply \
   -var="state_bucket_name=<unique-tfstate-bucket>" \
   -var="github_repo=<owner/repo>"
 
-# 3. Destroy when done testing to stay at $0
+# 3. Optional zero-SSH SSM tunnel to private staging RDS on localhost:5432
+make db-tunnel
+
+# 4. Destroy when done testing to stay at $0
 terraform -chdir=environments/staging destroy \
   -var="state_bucket_name=<unique-tfstate-bucket>" \
   -var="github_repo=<owner/repo>"
