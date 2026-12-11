@@ -70,6 +70,7 @@ module "rds" {
   db_username                     = var.db_username
   manage_master_user_password     = var.manage_master_user_password
   db_password                     = var.db_password
+  db_password_version             = var.db_password_version
   multi_az                        = false
   backup_retention_period         = 1
   deletion_protection             = false

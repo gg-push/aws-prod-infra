@@ -23,7 +23,8 @@ resource "aws_db_instance" "postgres" {
   db_name                     = var.db_name
   username                    = var.db_username
   manage_master_user_password = var.manage_master_user_password ? true : null
-  password                    = var.manage_master_user_password ? null : var.db_password
+  password_wo                 = var.manage_master_user_password ? null : var.db_password
+  password_wo_version         = var.manage_master_user_password ? null : var.db_password_version
 
   db_subnet_group_name   = aws_db_subnet_group.main.name
   vpc_security_group_ids = [var.db_security_group_id]
@@ -41,13 +42,6 @@ resource "aws_db_instance" "postgres" {
 
   tags = {
     Name = "${var.name_prefix}-postgres"
-  }
-
-  lifecycle {
-    precondition {
-      condition     = var.manage_master_user_password || (var.db_password != null && length(var.db_password) >= 8 && !can(regex("[/@\"\\s]", var.db_password)))
-      error_message = "When manage_master_user_password is false, db_password must be at least 8 characters and must not contain '/', '@', '\"', or whitespace."
-    }
   }
 }
 

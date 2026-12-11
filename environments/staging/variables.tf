@@ -89,10 +89,17 @@ variable "db_username" {
 }
 
 variable "db_password" {
-  description = "Master database password when manage_master_user_password is false (pass via TF_VAR_db_password)."
+  description = "Ephemeral write-only master database password when manage_master_user_password is false (pass via TF_VAR_db_password)."
   type        = string
   default     = null
   sensitive   = true
+  ephemeral   = true
+}
+
+variable "db_password_version" {
+  description = "Increment to rotate the write-only RDS master password when manage_master_user_password is false."
+  type        = number
+  default     = 1
 }
 
 variable "alarm_email" {

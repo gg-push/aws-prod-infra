@@ -5,7 +5,8 @@ variable "floci_endpoint" {
 }
 
 variable "db_password" {
-  description = "PostgreSQL master password (set via TF_VAR_db_password)."
+  description = "Ephemeral write-only PostgreSQL master password (set via TF_VAR_db_password)."
   type        = string
   sensitive   = true
+  ephemeral   = true
 }

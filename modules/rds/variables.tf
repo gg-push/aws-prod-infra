@@ -56,10 +56,22 @@ variable "manage_master_user_password" {
 }
 
 variable "db_password" {
-  description = "Master database password when manage_master_user_password is false (supply via TF_VAR_db_password; never hardcode)."
+  description = "Ephemeral write-only master database password when manage_master_user_password is false (never persisted to Terraform state; supply via TF_VAR_db_password)."
   type        = string
   default     = null
   sensitive   = true
+  ephemeral   = true
+
+  validation {
+    condition     = var.manage_master_user_password || (var.db_password != null && length(var.db_password) >= 8 && !can(regex("[/@\"\\s]", var.db_password)))
+    error_message = "When manage_master_user_password is false, db_password must be at least 8 characters and must not contain '/', '@', '\"', or whitespace."
+  }
+}
+
+variable "db_password_version" {
+  description = "Increment to rotate the write-only RDS master password when manage_master_user_password is false."
+  type        = number
+  default     = 1
 }
 
 variable "enabled_cloudwatch_logs_exports" {

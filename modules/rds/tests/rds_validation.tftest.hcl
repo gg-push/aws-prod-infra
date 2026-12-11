@@ -22,6 +22,20 @@ run "rds_prod_hardened" {
   }
 }
 
+run "rds_staging_write_only" {
+  command = plan
+
+  variables {
+    manage_master_user_password = false
+    db_password                 = "StrongStagingPass123!"
+  }
+
+  assert {
+    condition     = aws_db_instance.postgres.password_wo_version == 1 && aws_db_instance.postgres.manage_master_user_password == null
+    error_message = "Non-managed RDS must use write-only password_wo_version without Secrets Manager management."
+  }
+}
+
 run "rds_rejects_weak_password" {
   command = plan
 
@@ -31,6 +45,6 @@ run "rds_rejects_weak_password" {
   }
 
   expect_failures = [
-    aws_db_instance.postgres,
+    var.db_password,
   ]
 }
