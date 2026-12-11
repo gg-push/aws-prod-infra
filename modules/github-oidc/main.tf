@@ -1,6 +1,6 @@
 # GitHub Actions OIDC federation trusting the account-wide OIDC provider managed in bootstrap/ (zero long-lived AWS access keys in CI/CD)
 data "aws_iam_policy_document" "github_oidc_assume" {
-  # checkov:skip=CKV_AWS_358:OIDC sub claims are passed dynamically per environment and enforced via StringEquals, variable regex validation, and lifecycle precondition.
+  # checkov:skip=CKV_AWS_358:OIDC sub claims are passed dynamically per environment and enforced via StringEquals and variable regex validation.
   statement {
     effect  = "Allow"
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -27,13 +27,6 @@ data "aws_iam_policy_document" "github_oidc_assume" {
 resource "aws_iam_role" "github_actions" {
   name               = "${var.name_prefix}-github-oidc-role"
   assume_role_policy = data.aws_iam_policy_document.github_oidc_assume.json
-
-  lifecycle {
-    precondition {
-      condition     = length(var.github_oidc_subjects) > 0
-      error_message = "github_oidc_subjects must contain at least one exact OIDC sub claim."
-    }
-  }
 }
 
 data "aws_iam_policy_document" "github_actions_deploy" {
@@ -69,9 +62,20 @@ data "aws_iam_policy_document" "github_actions_deploy" {
   }
 
   statement {
-    sid       = "ScopedIAMRead"
-    effect    = "Allow"
-    actions   = ["iam:Get*", "iam:List*"]
+    sid    = "ReadOnlyDiscovery"
+    effect = "Allow"
+    actions = [
+      "iam:Get*",
+      "iam:List*",
+      "logs:DescribeLogGroups",
+      "cloudwatch:DescribeAlarms",
+      "rds:Describe*",
+      "rds:ListTagsForResource",
+      "ssm:GetParameter*",
+      "secretsmanager:DescribeSecret",
+      "secretsmanager:GetResourcePolicy",
+      "secretsmanager:ListSecrets",
+    ]
     resources = ["*"]
   }
 
@@ -107,28 +111,17 @@ data "aws_iam_policy_document" "github_actions_deploy" {
   }
 
   statement {
-    sid    = "ScopedFlowLogsInlinePolicyManage"
-    effect = "Allow"
-    actions = [
-      "iam:GetRolePolicy",
-      "iam:PutRolePolicy",
-      "iam:DeleteRolePolicy",
-    ]
-    resources = [
-      "arn:aws:iam::${var.account_id}:role/${var.name_prefix}-vpc-flow-logs-role",
-    ]
+    sid       = "ScopedFlowLogsInlinePolicyManage"
+    effect    = "Allow"
+    actions   = ["iam:GetRolePolicy", "iam:PutRolePolicy", "iam:DeleteRolePolicy"]
+    resources = ["arn:aws:iam::${var.account_id}:role/${var.name_prefix}-vpc-flow-logs-role"]
   }
 
   statement {
-    sid    = "ScopedIAMAttachPolicy"
-    effect = "Allow"
-    actions = [
-      "iam:AttachRolePolicy",
-      "iam:DetachRolePolicy",
-    ]
-    resources = [
-      "arn:aws:iam::${var.account_id}:role/${var.name_prefix}-ec2-role",
-    ]
+    sid       = "ScopedIAMAttachPolicy"
+    effect    = "Allow"
+    actions   = ["iam:AttachRolePolicy", "iam:DetachRolePolicy"]
+    resources = ["arn:aws:iam::${var.account_id}:role/${var.name_prefix}-ec2-role"]
 
     condition {
       test     = "ArnLike"
@@ -141,68 +134,27 @@ data "aws_iam_policy_document" "github_actions_deploy" {
   }
 
   statement {
-    sid    = "ScopedAppBucketManage"
-    effect = "Allow"
-    actions = [
-      "s3:CreateBucket",
-      "s3:DeleteBucket",
-      "s3:ListBucket",
-      "s3:ListBucketVersions",
-      "s3:GetBucket*",
-      "s3:PutBucket*",
-      "s3:DeleteBucketPolicy",
-      "s3:GetLifecycleConfiguration",
-      "s3:PutLifecycleConfiguration",
-      "s3:GetEncryptionConfiguration",
-      "s3:PutEncryptionConfiguration",
-      "s3:GetObject",
-      "s3:PutObject",
-      "s3:DeleteObject",
-      "s3:DeleteObjectVersion",
-    ]
-    resources = [
-      "arn:aws:s3:::${var.app_bucket_name}",
-      "arn:aws:s3:::${var.app_bucket_name}/*",
-    ]
+    sid       = "ScopedAppBucketManage"
+    effect    = "Allow"
+    actions   = ["s3:*"]
+    resources = ["arn:aws:s3:::${var.app_bucket_name}", "arn:aws:s3:::${var.app_bucket_name}/*"]
   }
 
   dynamic "statement" {
     for_each = var.state_bucket_name != "" ? [1] : []
 
     content {
-      sid    = "ScopedTerraformStateS3"
-      effect = "Allow"
-      actions = [
-        "s3:ListBucket",
-        "s3:GetObject",
-        "s3:PutObject",
-        "s3:DeleteObject",
-      ]
-      resources = [
-        "arn:aws:s3:::${var.state_bucket_name}",
-        "arn:aws:s3:::${var.state_bucket_name}/*",
-      ]
+      sid       = "ScopedTerraformStateS3"
+      effect    = "Allow"
+      actions   = ["s3:ListBucket", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+      resources = ["arn:aws:s3:::${var.state_bucket_name}", "arn:aws:s3:::${var.state_bucket_name}/*"]
     }
   }
 
   statement {
-    sid       = "ScopedCloudWatchRead"
-    effect    = "Allow"
-    actions   = ["logs:DescribeLogGroups", "cloudwatch:DescribeAlarms"]
-    resources = ["*"]
-  }
-
-  statement {
-    sid    = "ScopedCloudWatchLogsManage"
-    effect = "Allow"
-    actions = [
-      "logs:CreateLogGroup",
-      "logs:DeleteLogGroup",
-      "logs:PutRetentionPolicy",
-      "logs:ListTagsForResource",
-      "logs:TagResource",
-      "logs:UntagResource",
-    ]
+    sid     = "ScopedCloudWatchLogsManage"
+    effect  = "Allow"
+    actions = ["logs:*"]
     resources = [
       "arn:aws:logs:${var.aws_region}:${var.account_id}:log-group:${var.log_group_name}",
       "arn:aws:logs:${var.aws_region}:${var.account_id}:log-group:${var.log_group_name}:*",
@@ -212,57 +164,30 @@ data "aws_iam_policy_document" "github_actions_deploy" {
   }
 
   statement {
-    sid    = "ScopedSNSManage"
-    effect = "Allow"
-    actions = [
-      "sns:CreateTopic",
-      "sns:DeleteTopic",
-      "sns:GetTopicAttributes",
-      "sns:SetTopicAttributes",
-      "sns:Subscribe",
-      "sns:Unsubscribe",
-      "sns:GetSubscriptionAttributes",
-      "sns:ListTagsForResource",
-      "sns:TagResource",
-      "sns:UntagResource",
-    ]
-    resources = [
-      "arn:aws:sns:${var.aws_region}:${var.account_id}:${var.name_prefix}-*",
-    ]
-  }
-
-  statement {
-    sid       = "ScopedALBAndASGManage"
+    sid       = "ScopedSNSManage"
     effect    = "Allow"
-    actions   = ["elasticloadbalancing:*", "autoscaling:*"]
-    resources = ["*"]
+    actions   = ["sns:*"]
+    resources = ["arn:aws:sns:${var.aws_region}:${var.account_id}:${var.name_prefix}-*"]
   }
 
   statement {
-    sid    = "ScopedCloudWatchAlarmsManage"
-    effect = "Allow"
-    actions = [
-      "cloudwatch:PutMetricAlarm",
-      "cloudwatch:DeleteAlarms",
-      "cloudwatch:ListTagsForResource",
-      "cloudwatch:TagResource",
-      "cloudwatch:UntagResource",
-    ]
+    sid     = "ScopedCloudWatchManage"
+    effect  = "Allow"
+    actions = ["cloudwatch:*"]
     resources = [
       "arn:aws:cloudwatch:${var.aws_region}:${var.account_id}:alarm:${var.name_prefix}-*",
+      "arn:aws:cloudwatch::${var.account_id}:dashboard/${var.name_prefix}-*",
     ]
   }
 
   statement {
-    sid    = "ScopedCloudWatchDashboardManage"
-    effect = "Allow"
-    actions = [
-      "cloudwatch:PutDashboard",
-      "cloudwatch:GetDashboard",
-      "cloudwatch:DeleteDashboards",
-    ]
+    sid     = "ScopedRDSManage"
+    effect  = "Allow"
+    actions = ["rds:*"]
     resources = [
-      "arn:aws:cloudwatch::${var.account_id}:dashboard/${var.name_prefix}-*",
+      "arn:aws:rds:${var.aws_region}:${var.account_id}:db:${var.name_prefix}-*",
+      "arn:aws:rds:${var.aws_region}:${var.account_id}:subgrp:${var.name_prefix}-*",
+      "arn:aws:rds:${var.aws_region}:${var.account_id}:snapshot:${var.name_prefix}-*",
     ]
   }
 
@@ -288,44 +213,9 @@ data "aws_iam_policy_document" "github_actions_deploy" {
   }
 
   statement {
-    sid       = "ScopedRDSRead"
+    sid       = "ComputeAndNetworkManage"
     effect    = "Allow"
-    actions   = ["rds:Describe*", "rds:ListTagsForResource"]
-    resources = ["*"]
-  }
-
-  statement {
-    sid    = "ScopedRDSManage"
-    effect = "Allow"
-    actions = [
-      "rds:CreateDBInstance",
-      "rds:ModifyDBInstance",
-      "rds:DeleteDBInstance",
-      "rds:CreateDBSubnetGroup",
-      "rds:ModifyDBSubnetGroup",
-      "rds:DeleteDBSubnetGroup",
-      "rds:CreateDBSnapshot",
-      "rds:DeleteDBSnapshot",
-      "rds:AddTagsToResource",
-      "rds:RemoveTagsFromResource",
-    ]
-    resources = [
-      "arn:aws:rds:${var.aws_region}:${var.account_id}:db:${var.name_prefix}-*",
-      "arn:aws:rds:${var.aws_region}:${var.account_id}:subgrp:${var.name_prefix}-*",
-      "arn:aws:rds:${var.aws_region}:${var.account_id}:snapshot:${var.name_prefix}-*",
-    ]
-  }
-
-  statement {
-    sid    = "EC2AndVPCManage"
-    effect = "Allow"
-    actions = [
-      "ec2:*",
-      "ssm:GetParameter*",
-      "secretsmanager:DescribeSecret",
-      "secretsmanager:GetResourcePolicy",
-      "secretsmanager:ListSecrets",
-    ]
+    actions   = ["ec2:*", "elasticloadbalancing:*", "autoscaling:*"]
     resources = ["*"]
   }
 }

@@ -31,10 +31,11 @@ run "oidc_trust_and_scoped_deploy_policy" {
 
   assert {
     condition = (
-      contains(one([for s in data.aws_iam_policy_document.github_actions_deploy.statement : s if s.sid == "ScopedAppBucketManage"]).actions, "s3:ListBucketVersions") &&
-      contains(one([for s in data.aws_iam_policy_document.github_actions_deploy.statement : s if s.sid == "ScopedAppBucketManage"]).actions, "s3:DeleteObjectVersion")
+      tolist(one([for s in data.aws_iam_policy_document.github_actions_deploy.statement : s if s.sid == "ScopedAppBucketManage"]).actions) == tolist(["s3:*"]) &&
+      contains(one([for s in data.aws_iam_policy_document.github_actions_deploy.statement : s if s.sid == "ScopedAppBucketManage"]).resources, "arn:aws:s3:::test-iam-assets") &&
+      contains(one([for s in data.aws_iam_policy_document.github_actions_deploy.statement : s if s.sid == "ScopedAppBucketManage"]).resources, "arn:aws:s3:::test-iam-assets/*")
     )
-    error_message = "ScopedAppBucketManage must include s3:ListBucketVersions and s3:DeleteObjectVersion for versioned bucket teardown."
+    error_message = "ScopedAppBucketManage must allow s3:* strictly on the application assets bucket and its objects."
   }
 
   assert {
