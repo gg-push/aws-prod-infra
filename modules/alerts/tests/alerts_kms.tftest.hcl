@@ -26,7 +26,7 @@ run "alerts_prod_kms" {
   }
 
   assert {
-    condition     = length(aws_kms_key.sns) == 1 && aws_kms_key.sns[0].enable_key_rotation == true && length(aws_sns_topic_policy.alerts) == 1
+    condition     = length(aws_kms_key.sns) == 1 && aws_kms_key.sns[0].enable_key_rotation == true && length(data.aws_iam_policy_document.sns_topic.statement) == 2
     error_message = "Prod alerts must provision a rotated KMS CMK and scoped SNS topic policy."
   }
 }
@@ -39,7 +39,7 @@ run "alerts_staging_finops" {
   }
 
   assert {
-    condition     = length(aws_kms_key.sns) == 0 && length(aws_sns_topic_policy.alerts) == 1
+    condition     = length(aws_kms_key.sns) == 0 && length(data.aws_iam_policy_document.sns_topic.statement) == 2
     error_message = "Staging alerts must omit the paid KMS CMK while retaining the scoped SNS topic policy."
   }
 }

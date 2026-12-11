@@ -71,19 +71,17 @@ module "rds" {
 module "compute" {
   source = "../../modules/compute"
 
-  name_prefix                   = local.name_prefix
-  environment                   = var.environment
-  instance_type                 = var.instance_type
-  subnet_id                     = module.vpc.public_subnet_ids[0]
-  associate_public_ip           = true
-  app_security_group_id         = module.vpc.app_security_group_id
-  iam_instance_profile_name     = module.iam.ec2_instance_profile_name
-  app_bucket_name               = local.app_bucket_name
-  force_destroy_bucket          = true
-  enable_s3_public_access_block = true
-  log_group_name                = local.log_group_name
-  log_retention_days            = 14
-  enable_cloudwatch_alarms      = true
-  alarm_actions                 = [module.alerts.topic_arn]
-  db_endpoint                   = module.rds.db_endpoint
+  name_prefix               = local.name_prefix
+  environment               = var.environment
+  instance_type             = var.instance_type
+  subnet_id                 = module.vpc.public_subnet_ids[0]
+  associate_public_ip       = true
+  app_security_group_id     = module.vpc.app_security_group_id
+  iam_instance_profile_name = module.iam.ec2_instance_profile_name
+  app_bucket_name           = local.app_bucket_name
+  force_destroy_bucket      = true
+  log_group_name            = local.log_group_name
+  log_retention_days        = 14
+  alarm_actions             = [module.alerts.topic_arn]
+  db_endpoint               = module.rds.db_endpoint
 }

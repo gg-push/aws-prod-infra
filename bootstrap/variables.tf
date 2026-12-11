@@ -21,20 +21,8 @@ variable "force_destroy" {
   default     = false
 }
 
-variable "local_endpoint" {
-  description = "Optional local Floci endpoint URL (e.g. http://localhost:4566). Leave empty for real AWS."
-  type        = string
-  default     = ""
-}
-
 variable "create_github_oidc_provider" {
-  description = "Create the account-wide GitHub Actions OIDC identity provider (skipped when local_endpoint is set)."
-  type        = bool
-  default     = true
-}
-
-variable "enable_tls_bucket_policy" {
-  description = "Attach an S3 bucket policy denying non-TLS (aws:SecureTransport = false) requests."
+  description = "Create the account-wide GitHub Actions OIDC identity provider."
   type        = bool
   default     = true
 }

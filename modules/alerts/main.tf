@@ -73,8 +73,6 @@ resource "aws_sns_topic" "alerts" {
 }
 
 data "aws_iam_policy_document" "sns_topic" {
-  count = var.enable_topic_policy ? 1 : 0
-
   statement {
     sid       = "AllowAccountOwner"
     effect    = "Allow"
@@ -107,10 +105,8 @@ data "aws_iam_policy_document" "sns_topic" {
 }
 
 resource "aws_sns_topic_policy" "alerts" {
-  count = var.enable_topic_policy ? 1 : 0
-
   arn    = aws_sns_topic.alerts.arn
-  policy = data.aws_iam_policy_document.sns_topic[0].json
+  policy = data.aws_iam_policy_document.sns_topic.json
 }
 
 resource "aws_sns_topic_subscription" "email" {

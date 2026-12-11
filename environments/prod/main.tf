@@ -58,7 +58,6 @@ module "alb" {
   alb_security_group_id      = module.vpc.alb_security_group_id
   acm_certificate_arn        = var.acm_certificate_arn
   enable_deletion_protection = true
-  enable_cloudwatch_alarms   = true
   alarm_actions              = [module.alerts.topic_arn]
 }
 
@@ -88,25 +87,23 @@ module "rds" {
 module "compute" {
   source = "../../modules/compute"
 
-  name_prefix                   = local.name_prefix
-  environment                   = var.environment
-  instance_type                 = var.instance_type
-  enable_asg                    = true
-  subnet_ids                    = module.vpc.private_subnet_ids
-  target_group_arns             = [module.alb.target_group_arn]
-  asg_min_size                  = var.asg_min_size
-  asg_desired_capacity          = var.asg_desired_capacity
-  asg_max_size                  = var.asg_max_size
-  associate_public_ip           = false
-  app_security_group_id         = module.vpc.app_security_group_id
-  iam_instance_profile_name     = module.iam.ec2_instance_profile_name
-  app_bucket_name               = local.app_bucket_name
-  force_destroy_bucket          = false
-  enable_s3_public_access_block = true
-  log_group_name                = local.log_group_name
-  log_retention_days            = 30
-  enable_detailed_monitoring    = true
-  enable_cloudwatch_alarms      = true
-  alarm_actions                 = [module.alerts.topic_arn]
-  db_endpoint                   = module.rds.db_endpoint
+  name_prefix                = local.name_prefix
+  environment                = var.environment
+  instance_type              = var.instance_type
+  enable_asg                 = true
+  subnet_ids                 = module.vpc.private_subnet_ids
+  target_group_arns          = [module.alb.target_group_arn]
+  asg_min_size               = var.asg_min_size
+  asg_desired_capacity       = var.asg_desired_capacity
+  asg_max_size               = var.asg_max_size
+  associate_public_ip        = false
+  app_security_group_id      = module.vpc.app_security_group_id
+  iam_instance_profile_name  = module.iam.ec2_instance_profile_name
+  app_bucket_name            = local.app_bucket_name
+  force_destroy_bucket       = false
+  log_group_name             = local.log_group_name
+  log_retention_days         = 30
+  enable_detailed_monitoring = true
+  alarm_actions              = [module.alerts.topic_arn]
+  db_endpoint                = module.rds.db_endpoint
 }

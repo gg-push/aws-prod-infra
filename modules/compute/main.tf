@@ -44,8 +44,6 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "assets" {
 }
 
 resource "aws_s3_bucket_public_access_block" "assets" {
-  count = var.enable_s3_public_access_block ? 1 : 0
-
   bucket                  = aws_s3_bucket.assets.id
   block_public_acls       = true
   block_public_policy     = true
@@ -78,8 +76,6 @@ data "aws_iam_policy_document" "assets_tls_only" {
 }
 
 resource "aws_s3_bucket_policy" "assets_tls_only" {
-  count = var.enable_s3_tls_policy ? 1 : 0
-
   bucket = aws_s3_bucket.assets.id
   policy = data.aws_iam_policy_document.assets_tls_only.json
 
@@ -285,8 +281,6 @@ resource "aws_autoscaling_policy" "cpu_target" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "high_cpu" {
-  count = var.enable_cloudwatch_alarms ? 1 : 0
-
   alarm_name          = "${var.name_prefix}-ec2-high-cpu"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 2
@@ -307,7 +301,7 @@ resource "aws_cloudwatch_metric_alarm" "high_cpu" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "status_check_failed" {
-  count = var.enable_cloudwatch_alarms && !var.enable_asg ? 1 : 0
+  count = var.enable_asg ? 0 : 1
 
   alarm_name          = "${var.name_prefix}-ec2-status-check"
   comparison_operator = "GreaterThanThreshold"

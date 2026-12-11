@@ -90,8 +90,6 @@ resource "aws_lb_listener" "https" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "target_5xx" {
-  count = var.enable_cloudwatch_alarms ? 1 : 0
-
   alarm_name          = "${var.name_prefix}-alb-target-5xx"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 1
@@ -111,8 +109,6 @@ resource "aws_cloudwatch_metric_alarm" "target_5xx" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "unhealthy_hosts" {
-  count = var.enable_cloudwatch_alarms ? 1 : 0
-
   alarm_name          = "${var.name_prefix}-alb-unhealthy-hosts"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 2

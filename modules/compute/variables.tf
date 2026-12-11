@@ -89,18 +89,6 @@ variable "force_destroy_bucket" {
   default     = false
 }
 
-variable "enable_s3_public_access_block" {
-  description = "Apply S3 public access block configuration."
-  type        = bool
-  default     = true
-}
-
-variable "enable_s3_tls_policy" {
-  description = "Attach an S3 bucket policy denying non-TLS (aws:SecureTransport = false) requests."
-  type        = bool
-  default     = true
-}
-
 variable "noncurrent_version_expiration_days" {
   description = "Days after which noncurrent S3 object versions expire."
   type        = number
@@ -128,12 +116,6 @@ variable "enable_detailed_monitoring" {
   description = "Enable 1-minute CloudWatch detailed EC2 monitoring (paid feature on AWS)."
   type        = bool
   default     = false
-}
-
-variable "enable_cloudwatch_alarms" {
-  description = "Create CloudWatch metric alarms for the compute tier."
-  type        = bool
-  default     = true
 }
 
 variable "alarm_actions" {

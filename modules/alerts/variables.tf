@@ -15,12 +15,6 @@ variable "enable_kms_encryption" {
   default     = true
 }
 
-variable "enable_topic_policy" {
-  description = "Attach an SNS topic policy scoping CloudWatch publish permissions to this account."
-  type        = bool
-  default     = true
-}
-
 variable "alarm_email" {
   description = "Optional email address subscribed to the SNS alerts topic (leave empty to skip)."
   type        = string

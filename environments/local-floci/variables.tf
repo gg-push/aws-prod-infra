@@ -52,24 +52,6 @@ variable "attach_managed_ssm_policy" {
   default     = false
 }
 
-variable "enable_s3_public_access_block" {
-  description = "Apply S3 public access block."
-  type        = bool
-  default     = true
-}
-
-variable "enable_s3_tls_policy" {
-  description = "Attach S3 TLS-only bucket policy."
-  type        = bool
-  default     = true
-}
-
-variable "enable_cloudwatch_alarms" {
-  description = "Create CloudWatch CPU alarm."
-  type        = bool
-  default     = true
-}
-
 variable "db_engine_version" {
   description = "PostgreSQL engine version."
   type        = string

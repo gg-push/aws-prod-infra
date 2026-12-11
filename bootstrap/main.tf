@@ -55,8 +55,6 @@ data "aws_iam_policy_document" "tf_state_tls_only" {
 }
 
 resource "aws_s3_bucket_policy" "tf_state_tls_only" {
-  count = var.enable_tls_bucket_policy ? 1 : 0
-
   bucket = aws_s3_bucket.tf_state.id
   policy = data.aws_iam_policy_document.tf_state_tls_only.json
 
@@ -86,7 +84,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "tf_state" {
 
 # Account-wide GitHub Actions OIDC provider (one per AWS account; shared across staging & prod).
 resource "aws_iam_openid_connect_provider" "github" {
-  count = var.create_github_oidc_provider && var.local_endpoint == "" ? 1 : 0
+  count = var.create_github_oidc_provider ? 1 : 0
 
   url             = "https://token.actions.githubusercontent.com"
   client_id_list  = ["sts.amazonaws.com"]

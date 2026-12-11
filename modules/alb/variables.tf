@@ -30,12 +30,6 @@ variable "enable_deletion_protection" {
   default     = true
 }
 
-variable "enable_cloudwatch_alarms" {
-  description = "Create CloudWatch alarms for ALB target 5XX errors and unhealthy targets."
-  type        = bool
-  default     = true
-}
-
 variable "alarm_actions" {
   description = "List of SNS topic ARNs notified when ALB alarms fire or recover."
   type        = list(string)
